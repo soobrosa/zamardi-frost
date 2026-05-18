@@ -14,7 +14,7 @@ params = {
     "longitude": LON,
     "start_date": start.isoformat(),
     "end_date": end.isoformat(),
-    "daily": "temperature_2m_min,temperature_2m_max",
+    "daily": "temperature_2m_min,temperature_2m_max,precipitation_sum",
     "timezone": "Europe/Budapest",
 }
 
@@ -22,11 +22,16 @@ r = requests.get(url, params=params, timeout=120)
 r.raise_for_status()
 data = r.json()["daily"]
 
-rows = list(zip(data["time"], data["temperature_2m_min"], data["temperature_2m_max"]))
+rows = list(zip(
+    data["time"],
+    data["temperature_2m_min"],
+    data["temperature_2m_max"],
+    data["precipitation_sum"],
+))
 
 with open(OUT, "w", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["date", "tmin_c", "tmax_c"])
+    w.writerow(["date", "tmin_c", "tmax_c", "prcp_mm"])
     w.writerows(rows)
 
 print(f"Wrote {len(rows)} rows to {OUT}")

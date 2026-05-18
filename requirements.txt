@@ -1,2 +1,5 @@
 requests>=2.31
 meteostat>=2.1
+pandas>=2.0
+numpy>=1.24
+plotly>=5.18

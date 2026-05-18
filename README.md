@@ -47,18 +47,25 @@ python3 daily_minmax_10y.py
 ```
 
 ### `meteostat_siofok.py`
-Same 10-year daily `tmin`/`tmax` export but from the Siófok station, written to `zamardi_meteostat_daily_minmax_10y.csv`.
+Same 10-year daily `tmin`/`tmax`/`prcp` export but from the Siófok station, written to `zamardi_meteostat_daily_minmax_10y.csv`.
 
 ```bash
 python3 meteostat_siofok.py
+```
+
+### `monthly_changes.py`
+4-panel year × month heatmap of monthly rainfall (sum) and median temperature from both sources. Writes a self-contained, mobile-responsive `monthly_changes.html`.
+
+```bash
+python3 monthly_changes.py
 ```
 
 ## CSV outputs
 
 | File | Source | Rows | Columns |
 | --- | --- | --- | --- |
-| `zamardi_daily_minmax_10y.csv` | Open-Meteo / ERA5-Land grid cell | ~3,650 | `date, tmin_c, tmax_c` |
-| `zamardi_meteostat_daily_minmax_10y.csv` | Meteostat / Siófok station 12935 | ~3,640 | `date, tmin_c, tmax_c` (some gaps) |
+| `zamardi_daily_minmax_10y.csv` | Open-Meteo / ERA5-Land grid cell | ~3,650 | `date, tmin_c, tmax_c, prcp_mm` |
+| `zamardi_meteostat_daily_minmax_10y.csv` | Meteostat / Siófok station 12935 | ~3,640 | `date, tmin_c, tmax_c, prcp_mm` (precip from mid-2022 only) |
 
 ## Setup
 
@@ -66,13 +73,32 @@ python3 meteostat_siofok.py
 python3 -m pip install -r requirements.txt
 ```
 
-Requirements: `requests`, `meteostat`. Both packages are pure Python wheels.
+Requirements: `requests`, `meteostat`, `pandas`, `numpy`, `plotly` (the last three only needed for `monthly_changes.py`).
 
 ## Findings (1986–2026, Open-Meteo grid)
 
 - **Latest spring frost on record (40 yrs):** 17 April 1997 (-0.7 °C).
 - **Recent decade (2016+):** last frost rarely passes mid-April; 2026's last frost so far was 27 February.
 - Trend: frost-free conditions arrive roughly **2–3 weeks earlier** than in the late 1980s / early 1990s.
+
+## Precipitation: which source is closer to reality?
+
+Both rainfall sources are biased in opposite directions. Over 1,426 overlapping days the daily Pearson r is **0.79** and monthly r is **0.90** — they track the same events, but differ systematically in volume.
+
+| Source | Annualised mean | Vs. Lake Balaton climatology (~580–620 mm/yr) | Known bias |
+| --- | --- | --- | --- |
+| Open-Meteo / ERA5-Land | ~634 mm/yr | slightly high | ~5–10 % wet bias over central Europe, mostly summer convection |
+| Meteostat / Siófok 12935 | ~496 mm/yr | clearly low | tipping-bucket undercatch (wind, evaporation, snow); 10–25 % is normal — observed gap here is 22 % |
+
+**Practical guidance:**
+
+| Question | Trust |
+| --- | --- |
+| Climate trends / decade-over-decade shifts | **Open-Meteo** — consistent methodology since 1940, no wind/snow bias |
+| "Did it actually rain in Zamárdi yesterday?" | **Siófok** — real measurement, just biased low in volume |
+| Absolute monthly totals (irrigation, hydrology) | Either with correction — Open-Meteo −7 % or Siófok +22 % |
+
+For this repo's climate-shift narrative, Open-Meteo is the more honest baseline. Siófok station precipitation in Meteostat only starts in mid-2022, so it's also of limited use for trend work.
 
 ## License
 

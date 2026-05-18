@@ -15,9 +15,9 @@ station_name = near.iloc[0]["name"]
 end = date.today() - timedelta(days=1)
 start = end.replace(year=end.year - 10) + timedelta(days=1)
 
-ts = daily(station_id, start, end, parameters=[Parameter.TMIN, Parameter.TMAX])
+ts = daily(station_id, start, end, parameters=[Parameter.TMIN, Parameter.TMAX, Parameter.PRCP])
 df = ts.fetch() if hasattr(ts, "fetch") else ts.df
-df = df.rename(columns={"tmin": "tmin_c", "tmax": "tmax_c"})[["tmin_c", "tmax_c"]]
+df = df.rename(columns={"tmin": "tmin_c", "tmax": "tmax_c", "prcp": "prcp_mm"})[["tmin_c", "tmax_c", "prcp_mm"]]
 df.index.name = "date"
 
 csv_path = "zamardi_meteostat_daily_minmax_10y.csv"
@@ -33,4 +33,4 @@ print()
 print("Last 3 rows:")
 print(df.tail(3))
 print()
-print(f"Missing tmin: {df['tmin_c'].isna().sum()}, missing tmax: {df['tmax_c'].isna().sum()}")
+print(f"Missing tmin: {df['tmin_c'].isna().sum()}, missing tmax: {df['tmax_c'].isna().sum()}, missing prcp: {df['prcp_mm'].isna().sum()}")
