@@ -54,7 +54,7 @@ python3 meteostat_siofok.py
 ```
 
 ### `monthly_changes.py`
-4-panel year × month heatmap of monthly rainfall (sum) and median temperature from both sources. Writes a self-contained, mobile-responsive `monthly_changes.html`.
+Monthly rainfall, median temperature, and minimum temperature, each as an overlaid box plot (distribution across years, per month, both sources on the same axes, with a continuous q1-q3 gradient fill). Writes a self-contained, mobile-responsive `monthly_changes.html`.
 
 ```bash
 python3 monthly_changes.py
